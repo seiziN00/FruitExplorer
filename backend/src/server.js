@@ -1,13 +1,11 @@
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
+import { env } from './config/env.js';
 import fruitRoutes from './routes/fruitRoutes.js';
 import logRoutes from './routes/logRoutes.js';
 
-dotenv.config();
-
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = env.port;
 
 // Middlewares
 app.use(cors());
