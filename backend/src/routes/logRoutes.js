@@ -1,37 +1,19 @@
 import express from 'express';
-import pool from '../config/database.js';
+import {
+  createQueryLog,
+  getAllLogs,
+  getLogStats
+} from '../controllers/logController.js';
 
 const router = express.Router();
 
 // POST /api/logs - Registrar una consulta de usuario
-router.post('/', async (req, res) => {
-  try {
-    const { fruit_id, detection_method, used_tts, location_zone } = req.body;
+router.post('/', createQueryLog);
 
-    if (!fruit_id || !detection_method) {
-      return res.status(400).json({ error: 'Faltan campos obligatorios (fruit_id, detection_method)' });
-    }
+// GET /api/logs - Obtener todos los registros de consulta con nombre de fruta
+router.get('/', getAllLogs);
 
-    const query = `
-      INSERT INTO query_logs (fruit_id, detection_method, used_tts, location_zone) 
-      VALUES (?, ?, ?, ?)
-    `;
-    
-    const [result] = await pool.execute(query, [
-      fruit_id, 
-      detection_method, 
-      used_tts || false, 
-      location_zone || 'Desconocida'
-    ]);
-
-    res.status(201).json({ 
-      message: 'Consulta registrada exitosamente', 
-      logId: result.insertId 
-    });
-  } catch (error) {
-    console.error('Error al registrar la consulta:', error);
-    res.status(500).json({ error: 'Error interno del servidor' });
-  }
-});
+// GET /api/logs/stats - Obtener estadísticas de uso y preferencias
+router.get('/stats', getLogStats);
 
 export default router;
